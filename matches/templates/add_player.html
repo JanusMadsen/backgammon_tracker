@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}   <!-- This line is REQUIRED -->
+
+{% block content %}
+<h1>Add Player</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form|crispy }}           <!-- uses crispy filter -->
+    <button type="submit" class="btn btn-success mt-2">Save Player</button>
+    <a href="{% url 'players' %}" class="btn btn-secondary mt-2">Cancel</a>
+</form>
+{% endblock %}

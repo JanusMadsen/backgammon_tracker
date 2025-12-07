@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block content %}
+<div class="text-center mt-5">
+    <h1 class="mb-4">Head-to-Head Stats</h1>
+
+    {% if error %}
+    <div class="mb-4 text-center">
+    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addMatchModal">
+        Add New Match
+    </button>
+    <!-- Modal -->
+<div class="modal fade" id="addMatchModal" tabindex="-1" aria-labelledby="addMatchModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{% url 'add_match' %}">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title" id="addMatchModalLabel">Add New Match</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          {{ form|crispy }}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success">Save Match</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+    </div>
+        <div class="alert alert-warning">{{ error }}</div>
+    {% else %}
+        <p class="lead">Total Matches Played: {{ total_matches }}</p>
+
+        <table class="table table-bordered table-striped w-50 mx-auto mb-4">
+            <thead class="table-dark">
+                <tr>
+                    <th>Player</th>
+                    <th>Wins</th>
+                    <th>Win %</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ player1.name }}</td>
+                    <td>{{ player1_wins }}</td>
+                    <td>{{ player1_pct }}%</td>
+                </tr>
+                <tr>
+                    <td>{{ player2.name }}</td>
+                    <td>{{ player2_wins }}</td>
+                    <td>{{ player2_pct }}%</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <canvas id="winsChart" width="400" height="200"></canvas>
+    {% endif %}
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('winsChart').getContext('2d');
+    const winsChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['{{ player1.name }}', '{{ player2.name }}'],
+            datasets: [{
+                label: 'Wins',
+                data: [{{ player1_wins }}, {{ player2_wins }}],
+                backgroundColor: ['#0d6efd', '#198754']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: 'Head-to-Head Wins' }
+            },
+            scales: {
+                y: { beginAtZero: true, precision: 0 }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h1 class="display-4 mb-4">Welcome to Backgammon Tracker</h1>
+    <p class="lead mb-5">Easily track your matches, players, and stats.</p>
+
+    <div class="d-flex justify-content-center gap-3 mb-5">
+        <a href="{% url 'players' %}" class="btn btn-primary btn-lg">Players</a>
+        <a href="{% url 'matches' %}" class="btn btn-success btn-lg">Matches</a>
+    </div>
+</div>
+
+<hr class="my-5">
+
+<div class="container text-center">
+    <h2 class="mb-3">Quick Stats</h2>
+
+    {% load static %}
+    {% load crispy_forms_tags %}
+
+    {% with players=players matches=matches %}
+    {% if players|length == 2 %}
+        {% with player1=players.0 player2=players.1 %}
+            {% with total=matches|length %}
+                {% with player1_wins=matches|dictsort:"winner"|length %}
+                    {% comment %} We'll compute wins in the view and pass them here {% endcomment %}
+                {% endwith %}
+            {% endwith %}
+        {% endwith %}
+    {% endif %}
+    {% endwith %}
+
+    <p class="lead">
+        {% if total_matches %}
+            Total Matches: {{ total_matches }} <br>
+            {{ player1.name }} Wins: {{ player1_wins }} <br>
+            {{ player2.name }} Wins: {{ player2_wins }}
+        {% else %}
+            No matches yet.
+        {% endif %}
+    </p>
+
+    <a href="{% url 'stats' %}" class="btn btn-primary btn-lg mt-3">View Full Stats</a>
+</div>
+{% endblock %}
